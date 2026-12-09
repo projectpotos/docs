@@ -1,5 +1,5 @@
 [project]
-site_name = "PotosDocos"
+site_name = "PotosDocs"
 site_description = "Documentation for Project Potos - a framework for building custom ansible-managed linux clients"
 site_author = "Project Potos"
 site_url = "https://potos.dev/"
@@ -53,7 +53,7 @@ Copyright &copy                                                                 
 # Read more:
 # - https://zensical.org/docs/customization/#extending-the-theme
 #
-#custom_dir = "overrides"
+custom_dir = "overrides"
 
 # With the "favicon" option you can set your own image to use as the icon
 # browsers will use in the browser title bar or tab bar. The path provided
@@ -224,7 +224,7 @@ features = [
 # option in the "theme" subsection. The logo must be a relative path to a file
 # in your "docs_dir", e.g., to use `docs/assets/logo.png` you would set:
 # ----------------------------------------------------------------------------
-#logo = "assets/logo.png"
+logo = "assets/logo.png"
 
 # ----------------------------------------------------------------------------
 # If you don't have a dedicated project logo, you can use a built-in icon from

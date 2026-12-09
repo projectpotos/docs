@@ -1,173 +1,62 @@
 ---
-icon: lucide/rocket
+icon: custom/potos
 ---
 
-# Get started
+![](assets/logo-head.png){ width="400" style="display: block; margin: 0 auto;" }
 
-For full documentation visit [zensical.org](https://zensical.org/docs/).
+# Project Potos
 
-## Commands
+**Project Potos** is an open-source framework for building tailor-made, enterprise-ready Linux desktop clients for developers, engineers, and scientists.
 
-* [`zensical new`][new] - Create a new project
-* [`zensical serve`][serve] - Start local web server
-* [`zensical build`][build] - Build your site
+Rather than leaving desktop administration to individual end users, Potos unifies common enterprise configuration and security baselines while allowing each organization to customize policies and software stacks with Ansible.
 
-  [new]: https://zensical.org/docs/usage/new/
-  [serve]: https://zensical.org/docs/usage/preview/
-  [build]: https://zensical.org/docs/usage/build/
+## Architecture & Building Blocks
 
-## Examples
+Potos is built around four modular building blocks that separate **image creation**, **core client bootstrapping**, **client configuration**, and **reusable automation**.
 
-### Admonitions
+### 1. ISO Builder
 
-> Go to [documentation](https://zensical.org/docs/authoring/admonitions/)
+A containerized build tool (`ghcr.io/projectpotos/potos-iso-builder`) driven by a local `input/` directory (primarily `input/config.yml`).
 
-!!! note
+* **Purpose:** Generates the bootable Linux installation ISO.
+* **Configuration:** Defines minimal bootstrap parameters such as the partitioning, inital passwords, localisation settings, initial installed packages, the firstboot configuration and the Git pointer to your Specs Repository and the Potos Base Collection.
+* **Execution:** The ISO-Build is run in Docker via go-task.
 
-    This is a **note** admonition. Use it to provide helpful information.
+For setup instructions, see the [Build Your First ISO](build_first_iso.md) Guide.
 
-!!! warning
+### 2. Potos Base Collection & Base Roles
 
-    This is a **warning** admonition. Be careful!
+The foundational Ansible collection containing everything Potos needs to bootstrap and manage a fleet of Linux clients.
 
-### Details
+- **Purpose:** Handles the core client lifecycle, first-boot setup, and underlying `ansible-pull` management.
+- **Key components:**
+  - **`potos.base.potos_firstboot`:** Runs the interactive first-boot setup (YAD GUI dialogs, initial user/password and credential prompts, and writing `/etc/potos/specs_token`). For the full execution sequence, see [the Potos Setup Flow](setup_flow.md).
+  - **`potos.base.base`:** Applies the core base system configuration immediately after first boot and creates the scheduled triggers that regularly apply the client configuration. For details on how these periodic runs execute, see [the Potos Runtime Flow](runtime_flow.md).
+  - **Core Base Modules & Filters:** Provides low-level system plugins including `projectpotos.base.luks` (disk encryption), `projectpotos.base.uki_cmdline` (Unified Kernel Image command-line configuration), and `projectpotos.base.resolve_step_refs`.
 
-> Go to [documentation](https://zensical.org/docs/authoring/admonitions/#collapsible-blocks)
+### 3. Specs Repository
 
-??? info "Click to expand for more info"
+A dedicated Git repository that serves as the single source of truth for your organization's Linux client.
 
-    This content is hidden until you click to expand it.
-    Great for FAQs or long explanations.
+* **Purpose:** Defines *what* the client looks like—specifying which Ansible roles to apply, which variables and parameters to pass to them, and how frequently they run.
+* **Lifecycle:** Because clients pull the Specs Repository dynamically, administrators can update or extend client functionality even after machines are deployed.
 
-## Code Blocks
+To get started, see [Add a Custom Specs Repository](add_custom_spec.md) and the [Specs Repository Overview](spec_repo_overview.md).
 
-> Go to [documentation](https://zensical.org/docs/authoring/code-blocks/)
+### 4. Additional & Custom Ansible Roles
 
-``` python hl_lines="2" title="Code blocks"
-def greet(name):
-    print(f"Hello, {name}!") # (1)!
+Standardized, reusable Ansible roles from the official Potos collection, as well as your own organization-specific roles.
 
-greet("Python")
-```
+* **Purpose:** Implements modular system and application changes—such as installing packages, configuring security tools, deploying files and templates, or enforcing desktop settings.
+* **Reusability:** Roles remain generic so they can be shared across fleets, with client-specific values injected through the Specs Repository.
 
-1.  > Go to [documentation](https://zensical.org/docs/authoring/code-blocks/#code-annotations)
+Learn how to include the official collection in the [Specs Repository Overview](spec_repo_overview.md), or follow the [Custom Role Example](custom_role_example.md) to integrate a custom role collection.
 
-    Code annotations allow to attach notes to lines of code.
+## Next Steps
 
-Code can also be highlighted inline: `#!python print("Hello, Python!")`.
-
-## Content tabs
-
-> Go to [documentation](https://zensical.org/docs/authoring/content-tabs/)
-
-=== "Python"
-
-    ``` python
-    print("Hello from Python!")
-    ```
-
-=== "Rust"
-
-    ``` rs
-    println!("Hello from Rust!");
-    ```
-
-## Diagrams
-
-> Go to [documentation](https://zensical.org/docs/authoring/diagrams/)
-
-``` mermaid
-graph LR
-  A[Start] --> B{Error?};
-  B -->|Yes| C[Hmm...];
-  C --> D[Debug];
-  D --> B;
-  B ---->|No| E[Yay!];
-```
-
-## Footnotes
-
-> Go to [documentation](https://zensical.org/docs/authoring/footnotes/)
-
-Here's a sentence with a footnote.[^1]
-
-Hover it, to see a tooltip.
-
-[^1]: This is the footnote.
-
-
-## Formatting
-
-> Go to [documentation](https://zensical.org/docs/authoring/formatting/)
-
-- ==This was marked (highlight)==
-- ^^This was inserted (underline)^^
-- ~~This was deleted (strikethrough)~~
-- H~2~O
-- A^T^A
-- ++ctrl+alt+del++
-
-## Icons, Emojis
-
-> Go to [documentation](https://zensical.org/docs/authoring/icons-emojis/)
-
-* :sparkles: `:sparkles:`
-* :rocket: `:rocket:`
-* :tada: `:tada:`
-* :memo: `:memo:`
-* :eyes: `:eyes:`
-
-## Maths
-
-> Go to [documentation](https://zensical.org/docs/authoring/math/)
-
-$$
-\cos x=\sum_{k=0}^{\infty}\frac{(-1)^k}{(2k)!}x^{2k}
-$$
-
-!!! warning "Needs configuration"
-    Note that MathJax is included via a `script` tag on this page and is not
-    configured in the generated default configuration to avoid including it
-    in a pages that do not need it. See the documentation for details on how
-    to configure it on all your pages if they are more Maths-heavy than these
-    simple starter pages.
-
-<script id="MathJax-script" src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
-<script>
-  window.MathJax = {
-    tex: {
-      inlineMath: [["\\(", "\\)"]],
-      displayMath: [["\\[", "\\]"]],
-      processEscapes: true,
-      processEnvironments: true
-    },
-    options: {
-      ignoreHtmlClass: ".*|",
-      processHtmlClass: "arithmatex"
-    }
-  };
-
-  document$.subscribe(() => {
-    MathJax.startup.output.clearCache()
-    MathJax.typesetClear()
-    MathJax.texReset()
-    MathJax.typesetPromise()
-  })
-</script>
-
-## Task Lists
-
-> Go to [documentation](https://zensical.org/docs/authoring/lists/#using-task-lists)
-
-* [x] Install Zensical
-* [x] Configure `zensical.toml`
-* [x] Write amazing documentation
-* [ ] Deploy anywhere
-
-## Tooltips
-
-> Go to [documentation](https://zensical.org/docs/authoring/tooltips/)
-
-[Hover me][example]
-
-  [example]: https://example.com "I'm a tooltip!"
+| Goal | Guide |
+| :--- | :--- |
+| Build and boot your first Potos ISO | [Build Your First ISO](build_first_iso.md) |
+| Connect your own Specs Repository | [Add a Custom Specs Repository](add_custom_spec.md) |
+| Understand Specs layout and official roles | [Specs Repository Overview](spec_repo_overview.md) |
+| Create and include custom Ansible roles | [Custom Role Example](custom_role_example.md) |

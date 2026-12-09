@@ -1,3 +1,7 @@
+---
+icon: custom/potos
+---
+
 # The Potos Runtime Flow
 
 ```mermaid
