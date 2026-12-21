@@ -41,7 +41,7 @@ cp examples/minimal/config.yml input
 ```
 
 ### Set keyboard layout
-Set a keyboard layout in `input/config.yml` so that the iso installation runs automatically trough.
+Set a keyboard layout in `input/config.yml` so that no interactive input is required during installation.
 ```yaml
 locale:
   lang: "en_US.UTF-8"
